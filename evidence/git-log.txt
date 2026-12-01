@@ -1,0 +1,5 @@
+45240cc docs: document setup and reproducible Swagger checks
+e029e83 test: cover table endpoints and support lecture search example
+ca93eef feat: validate task request body with Pydantic
+6e8da23 feat: add POST request body demonstration
+b99f982 refactor: organize task endpoints with APIRouter

@@ -1,0 +1,536 @@
+[
+  {
+    "key": "01",
+    "method": "GET",
+    "path": "/",
+    "expected": 200,
+    "request_body": null,
+    "status": 200,
+    "body": {
+      "message": "Привет, студент!",
+      "api_title": "ToDo лист API",
+      "api_description": "API для управления задачами с использованием матрицы Эйзенхауэра",
+      "api_version": "1.0.0",
+      "api_author": "User-n2005"
+    }
+  },
+  {
+    "key": "02",
+    "method": "GET",
+    "path": "/tasks",
+    "expected": 200,
+    "request_body": null,
+    "status": 200,
+    "body": {
+      "count": 4,
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Сдать проект по FastAPI",
+          "description": "Завершить разработку API и написать документацию",
+          "is_important": true,
+          "is_urgent": true,
+          "quadrant": "Q1",
+          "completed": false,
+          "created_at": "2026-12-01T04:51:57.186361"
+        },
+        {
+          "id": 2,
+          "title": "Изучить SQLAlchemy",
+          "description": "Прочитать документацию и попробовать примеры",
+          "is_important": true,
+          "is_urgent": false,
+          "quadrant": "Q2",
+          "completed": false,
+          "created_at": "2026-12-01T04:51:57.186369"
+        },
+        {
+          "id": 3,
+          "title": "Сходить на лекцию",
+          "description": null,
+          "is_important": false,
+          "is_urgent": true,
+          "quadrant": "Q3",
+          "completed": false,
+          "created_at": "2026-12-01T04:51:57.186370"
+        },
+        {
+          "id": 4,
+          "title": "Посмотреть сериал",
+          "description": "Новый сезон любимого сериала",
+          "is_important": false,
+          "is_urgent": false,
+          "quadrant": "Q4",
+          "completed": true,
+          "created_at": "2026-12-01T04:51:57.186371"
+        }
+      ]
+    }
+  },
+  {
+    "key": "03_Q1",
+    "method": "GET",
+    "path": "/tasks/quadrant/Q1",
+    "expected": 200,
+    "request_body": null,
+    "status": 200,
+    "body": {
+      "quadrant": "Q1",
+      "count": 1,
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Сдать проект по FastAPI",
+          "description": "Завершить разработку API и написать документацию",
+          "is_important": true,
+          "is_urgent": true,
+          "quadrant": "Q1",
+          "completed": false,
+          "created_at": "2026-12-01T04:51:57.186361"
+        }
+      ]
+    }
+  },
+  {
+    "key": "03_Q2",
+    "method": "GET",
+    "path": "/tasks/quadrant/Q2",
+    "expected": 200,
+    "request_body": null,
+    "status": 200,
+    "body": {
+      "quadrant": "Q2",
+      "count": 1,
+      "tasks": [
+        {
+          "id": 2,
+          "title": "Изучить SQLAlchemy",
+          "description": "Прочитать документацию и попробовать примеры",
+          "is_important": true,
+          "is_urgent": false,
+          "quadrant": "Q2",
+          "completed": false,
+          "created_at": "2026-12-01T04:51:57.186369"
+        }
+      ]
+    }
+  },
+  {
+    "key": "03_Q3",
+    "method": "GET",
+    "path": "/tasks/quadrant/Q3",
+    "expected": 200,
+    "request_body": null,
+    "status": 200,
+    "body": {
+      "quadrant": "Q3",
+      "count": 1,
+      "tasks": [
+        {
+          "id": 3,
+          "title": "Сходить на лекцию",
+          "description": null,
+          "is_important": false,
+          "is_urgent": true,
+          "quadrant": "Q3",
+          "completed": false,
+          "created_at": "2026-12-01T04:51:57.186370"
+        }
+      ]
+    }
+  },
+  {
+    "key": "03_Q4",
+    "method": "GET",
+    "path": "/tasks/quadrant/Q4",
+    "expected": 200,
+    "request_body": null,
+    "status": 200,
+    "body": {
+      "quadrant": "Q4",
+      "count": 1,
+      "tasks": [
+        {
+          "id": 4,
+          "title": "Посмотреть сериал",
+          "description": "Новый сезон любимого сериала",
+          "is_important": false,
+          "is_urgent": false,
+          "quadrant": "Q4",
+          "completed": true,
+          "created_at": "2026-12-01T04:51:57.186371"
+        }
+      ]
+    }
+  },
+  {
+    "key": "03_error",
+    "method": "GET",
+    "path": "/tasks/quadrant/Q7",
+    "expected": 400,
+    "request_body": null,
+    "status": 400,
+    "body": {
+      "detail": "Неверный квадрант. Используйте: Q1, Q2, Q3, Q4"
+    }
+  },
+  {
+    "key": "04_1",
+    "method": "GET",
+    "path": "/tasks/1",
+    "expected": 200,
+    "request_body": null,
+    "status": 200,
+    "body": {
+      "id": 1,
+      "title": "Сдать проект по FastAPI",
+      "description": "Завершить разработку API и написать документацию",
+      "is_important": true,
+      "is_urgent": true,
+      "quadrant": "Q1",
+      "completed": false,
+      "created_at": "2026-12-01T04:51:57.186361"
+    }
+  },
+  {
+    "key": "04_2",
+    "method": "GET",
+    "path": "/tasks/2",
+    "expected": 200,
+    "request_body": null,
+    "status": 200,
+    "body": {
+      "id": 2,
+      "title": "Изучить SQLAlchemy",
+      "description": "Прочитать документацию и попробовать примеры",
+      "is_important": true,
+      "is_urgent": false,
+      "quadrant": "Q2",
+      "completed": false,
+      "created_at": "2026-12-01T04:51:57.186369"
+    }
+  },
+  {
+    "key": "04_3",
+    "method": "GET",
+    "path": "/tasks/3",
+    "expected": 200,
+    "request_body": null,
+    "status": 200,
+    "body": {
+      "id": 3,
+      "title": "Сходить на лекцию",
+      "description": null,
+      "is_important": false,
+      "is_urgent": true,
+      "quadrant": "Q3",
+      "completed": false,
+      "created_at": "2026-12-01T04:51:57.186370"
+    }
+  },
+  {
+    "key": "04_4",
+    "method": "GET",
+    "path": "/tasks/4",
+    "expected": 200,
+    "request_body": null,
+    "status": 200,
+    "body": {
+      "id": 4,
+      "title": "Посмотреть сериал",
+      "description": "Новый сезон любимого сериала",
+      "is_important": false,
+      "is_urgent": false,
+      "quadrant": "Q4",
+      "completed": true,
+      "created_at": "2026-12-01T04:51:57.186371"
+    }
+  },
+  {
+    "key": "04_error",
+    "method": "GET",
+    "path": "/tasks/999",
+    "expected": 404,
+    "request_body": null,
+    "status": 404,
+    "body": {
+      "detail": "Задача не найдена"
+    }
+  },
+  {
+    "key": "05",
+    "method": "GET",
+    "path": "/tasks/stats",
+    "expected": 200,
+    "request_body": null,
+    "status": 200,
+    "body": {
+      "total_tasks": 4,
+      "by_quadrant": {
+        "Q1": 1,
+        "Q2": 1,
+        "Q3": 1,
+        "Q4": 1
+      },
+      "by_status": {
+        "completed": 1,
+        "pending": 3
+      }
+    }
+  },
+  {
+    "key": "06_completed",
+    "method": "GET",
+    "path": "/tasks/status/completed",
+    "expected": 200,
+    "request_body": null,
+    "status": 200,
+    "body": {
+      "status": "completed",
+      "count": 1,
+      "tasks": [
+        {
+          "id": 4,
+          "title": "Посмотреть сериал",
+          "description": "Новый сезон любимого сериала",
+          "is_important": false,
+          "is_urgent": false,
+          "quadrant": "Q4",
+          "completed": true,
+          "created_at": "2026-12-01T04:51:57.186371"
+        }
+      ]
+    }
+  },
+  {
+    "key": "06_pending",
+    "method": "GET",
+    "path": "/tasks/status/pending",
+    "expected": 200,
+    "request_body": null,
+    "status": 200,
+    "body": {
+      "status": "pending",
+      "count": 3,
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Сдать проект по FastAPI",
+          "description": "Завершить разработку API и написать документацию",
+          "is_important": true,
+          "is_urgent": true,
+          "quadrant": "Q1",
+          "completed": false,
+          "created_at": "2026-12-01T04:51:57.186361"
+        },
+        {
+          "id": 2,
+          "title": "Изучить SQLAlchemy",
+          "description": "Прочитать документацию и попробовать примеры",
+          "is_important": true,
+          "is_urgent": false,
+          "quadrant": "Q2",
+          "completed": false,
+          "created_at": "2026-12-01T04:51:57.186369"
+        },
+        {
+          "id": 3,
+          "title": "Сходить на лекцию",
+          "description": null,
+          "is_important": false,
+          "is_urgent": true,
+          "quadrant": "Q3",
+          "completed": false,
+          "created_at": "2026-12-01T04:51:57.186370"
+        }
+      ]
+    }
+  },
+  {
+    "key": "06_error",
+    "method": "GET",
+    "path": "/tasks/status/unknown",
+    "expected": 404,
+    "request_body": null,
+    "status": 404,
+    "body": {
+      "detail": "Неизвестный статус"
+    }
+  },
+  {
+    "key": "07_1",
+    "method": "GET",
+    "path": "/tasks/search?q=%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82",
+    "expected": 200,
+    "request_body": null,
+    "status": 200,
+    "body": {
+      "query": "проект",
+      "count": 1,
+      "tasks": [
+        {
+          "id": 1,
+          "title": "Сдать проект по FastAPI",
+          "description": "Завершить разработку API и написать документацию",
+          "is_important": true,
+          "is_urgent": true,
+          "quadrant": "Q1",
+          "completed": false,
+          "created_at": "2026-12-01T04:51:57.186361"
+        }
+      ]
+    }
+  },
+  {
+    "key": "07_2",
+    "method": "GET",
+    "path": "/tasks/search?q=%D1%81%D0%B5%D1%80%D0%B8%D0%B0%D0%BB",
+    "expected": 200,
+    "request_body": null,
+    "status": 200,
+    "body": {
+      "query": "сериал",
+      "count": 1,
+      "tasks": [
+        {
+          "id": 4,
+          "title": "Посмотреть сериал",
+          "description": "Новый сезон любимого сериала",
+          "is_important": false,
+          "is_urgent": false,
+          "quadrant": "Q4",
+          "completed": true,
+          "created_at": "2026-12-01T04:51:57.186371"
+        }
+      ]
+    }
+  },
+  {
+    "key": "07_3",
+    "method": "GET",
+    "path": "/tasks/search?q=%D0%BB%D0%B5%D0%BA%D1%86%D0%B8%D1%8F",
+    "expected": 200,
+    "request_body": null,
+    "status": 200,
+    "body": {
+      "query": "лекция",
+      "count": 1,
+      "tasks": [
+        {
+          "id": 3,
+          "title": "Сходить на лекцию",
+          "description": null,
+          "is_important": false,
+          "is_urgent": true,
+          "quadrant": "Q3",
+          "completed": false,
+          "created_at": "2026-12-01T04:51:57.186370"
+        }
+      ]
+    }
+  },
+  {
+    "key": "07_error",
+    "method": "GET",
+    "path": "/tasks/search?q=a",
+    "expected": 422,
+    "request_body": null,
+    "status": 422,
+    "body": {
+      "detail": [
+        {
+          "type": "string_too_short",
+          "loc": [
+            "query",
+            "q"
+          ],
+          "msg": "String should have at least 2 characters",
+          "input": "a",
+          "ctx": {
+            "min_length": 2
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "08_post_valid",
+    "method": "POST",
+    "path": "/tasks",
+    "expected": 200,
+    "request_body": {
+      "title": "Новая задача",
+      "is_important": true,
+      "is_urgent": false
+    },
+    "status": 200,
+    "body": {
+      "message": "Запись успешно создана!",
+      "task": {
+        "title": "Новая задача",
+        "description": null,
+        "is_important": true,
+        "is_urgent": false
+      }
+    }
+  },
+  {
+    "key": "09_post_invalid",
+    "method": "POST",
+    "path": "/tasks",
+    "expected": 422,
+    "request_body": {
+      "title": "",
+      "is_important": "yes",
+      "wrong_field": 123
+    },
+    "status": 422,
+    "body": {
+      "detail": [
+        {
+          "type": "string_too_short",
+          "loc": [
+            "body",
+            "title"
+          ],
+          "msg": "String should have at least 1 character",
+          "input": "",
+          "ctx": {
+            "min_length": 1
+          }
+        },
+        {
+          "type": "bool_type",
+          "loc": [
+            "body",
+            "is_important"
+          ],
+          "msg": "Input should be a valid boolean",
+          "input": "yes"
+        },
+        {
+          "type": "missing",
+          "loc": [
+            "body",
+            "is_urgent"
+          ],
+          "msg": "Field required",
+          "input": {
+            "title": "",
+            "is_important": "yes",
+            "wrong_field": 123
+          }
+        },
+        {
+          "type": "extra_forbidden",
+          "loc": [
+            "body",
+            "wrong_field"
+          ],
+          "msg": "Extra inputs are not permitted",
+          "input": 123
+        }
+      ]
+    }
+  }
+]
