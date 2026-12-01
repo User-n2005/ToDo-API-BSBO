@@ -20,3 +20,8 @@ async def welcome() -> dict:
         "api_version": app.version,
         "api_author": app.contact["name"],
     }
+
+
+@app.post("/tasks")
+async def create_task(task: dict):
+    return {"message": "Запись успешно создана!", "task": task}
