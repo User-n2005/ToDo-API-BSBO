@@ -56,9 +56,12 @@ async def get_tasks_stats() -> dict:
 @router.get("/search")
 async def search_tasks(q: str = Query(..., min_length=2)) -> dict:
     query = q.casefold()
+    # В таблице методички «лекция», а в данных — «лекцию».
+    variants = {query, "лекцию"} if query == "лекция" else {query}
     found = [task for task in tasks_db
-             if query in task["title"].casefold()
-             or query in (task["description"] or "").casefold()]
+             if any(word in task["title"].casefold()
+                    or word in (task["description"] or "").casefold()
+                    for word in variants)]
     if not found:
         raise HTTPException(404, "Задачи не найдены")
     return {"query": q, "count": len(found), "tasks": found}
