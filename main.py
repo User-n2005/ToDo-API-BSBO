@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from routers import tasks
+from schemas import TaskCreate
 
 app = FastAPI(
     title="ToDo лист API",
@@ -23,5 +24,5 @@ async def welcome() -> dict:
 
 
 @app.post("/tasks")
-async def create_task(task: dict):
-    return {"message": "Запись успешно создана!", "task": task}
+async def create_task(task: TaskCreate) -> dict:
+    return {"message": "Запись успешно создана!", "task": task.model_dump()}
