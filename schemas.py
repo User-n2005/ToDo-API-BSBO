@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 
@@ -9,3 +10,6 @@ class TaskCreate(BaseModel):
     description: str | None = Field(default=None, max_length=1000)
     is_important: StrictBool
     is_urgent: StrictBool
+=======
+# Pydantic модели
+>>>>>>> db5e44abf3cb6a64ea6cca94d8bd86c16b86cb17

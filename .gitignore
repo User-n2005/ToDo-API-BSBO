@@ -1,6 +1,17 @@
+<<<<<<< HEAD
 __pycache__/
 *.py[cod]
 .venv/
 venv/
 .pytest_cache/
 screenshots/
+=======
+# Игнорируемые файлы для git
+venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+*.db
+*.sqlite3
+>>>>>>> db5e44abf3cb6a64ea6cca94d8bd86c16b86cb17
