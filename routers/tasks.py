@@ -1,68 +1,153 @@
-from datetime import datetime, timezone, timedelta
+
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from database import get_async_session
 from models import Task
 from schemas import TaskCreate, TaskUpdate, TaskResponse
-router = APIRouter(prefix='/tasks', tags=['tasks'])
+from utils import calculate_urgency, determine_quadrant
+
+router = APIRouter(prefix="/tasks", tags=["tasks"])
+
+
+def recalculate(task):
+    task.is_urgent = calculate_urgency(task.deadline_at)
+    task.quadrant = determine_quadrant(
+        task.is_important, task.is_urgent
+    )
+
+
 async def find_task(task_id, db):
     task = await db.get(Task, task_id)
     if task is None:
-        raise HTTPException(404, 'Задача не найдена')
+        raise HTTPException(404, "Задача не найдена")
     return task
+
+
 async def fetch(db, *conditions):
-    result = await db.scalars(select(Task).where(*conditions).order_by(Task.id))
+    result = await db.scalars(
+        select(Task).where(*conditions).order_by(Task.id)
+    )
     return result.all()
-@router.get('', response_model=list[TaskResponse])
+
+
+@router.get("", response_model=list[TaskResponse])
 async def all_tasks(db: AsyncSession = Depends(get_async_session)):
     return await fetch(db)
-@router.get('/quadrant/{quadrant}', response_model=list[TaskResponse])
-async def by_quadrant(quadrant: str, db: AsyncSession = Depends(get_async_session)):
-    if quadrant not in ('Q1','Q2','Q3','Q4'):
-        raise HTTPException(400, 'Неверный квадрант')
-    cutoff = datetime.now(timezone.utc).date() + timedelta(days=3)
-    deadline = Task.deadline_at <= cutoff if quadrant in ('Q1','Q3') else Task.deadline_at > cutoff
-    return await fetch(db, Task.is_important == (quadrant in ('Q1','Q2')), deadline)
-@router.get('/search', response_model=list[TaskResponse])
-async def search(q: str = Query(min_length=2), db: AsyncSession = Depends(get_async_session)):
-    pattern = '%' + q.replace('\\','\\\\').replace('%','\\%').replace('_','\\_') + '%'
-    tasks = await fetch(db, or_(Task.title.ilike(pattern, escape='\\'), Task.description.ilike(pattern, escape='\\')))
+
+
+@router.get("/today", response_model=list[TaskResponse])
+async def today(db: AsyncSession = Depends(get_async_session)):
+    current_date = datetime.now(timezone.utc).date()
+    return await fetch(
+        db,
+        Task.deadline_at == current_date,
+        Task.completed.is_(False)
+    )
+
+
+@router.get("/quadrant/{quadrant}", response_model=list[TaskResponse])
+async def by_quadrant(
+    quadrant: str,
+    db: AsyncSession = Depends(get_async_session)
+):
+    if quadrant not in ("Q1", "Q2", "Q3", "Q4"):
+        raise HTTPException(400, "Неверный квадрант")
+
+    return await fetch(db, Task.quadrant == quadrant)
+
+
+@router.get("/search", response_model=list[TaskResponse])
+async def search(
+    q: str = Query(min_length=2),
+    db: AsyncSession = Depends(get_async_session)
+):
+    pattern = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+    tasks = await fetch(
+        db,
+        or_(
+            Task.title.ilike(pattern, escape="\\"),
+            Task.description.ilike(pattern, escape="\\")
+        )
+    )
     if not tasks:
-        raise HTTPException(404, 'По данному запросу ничего не найдено')
+        raise HTTPException(404, "Ничего не найдено")
     return tasks
-@router.get('/status/{status}', response_model=list[TaskResponse])
-async def by_status(status: str, db: AsyncSession = Depends(get_async_session)):
-    if status not in ('completed','pending'):
-        raise HTTPException(404, 'Недопустимый статус')
-    return await fetch(db, Task.completed == (status == 'completed'))
-@router.get('/{task_id}', response_model=TaskResponse)
-async def get_task(task_id: int, db: AsyncSession = Depends(get_async_session)):
+
+
+@router.get("/status/{status}", response_model=list[TaskResponse])
+async def by_status(
+    status: str,
+    db: AsyncSession = Depends(get_async_session)
+):
+    if status not in ("completed", "pending"):
+        raise HTTPException(404, "Недопустимый статус")
+
+    return await fetch(db, Task.completed == (status == "completed"))
+
+
+@router.get("/{task_id}", response_model=TaskResponse)
+async def get_task(
+    task_id: int,
+    db: AsyncSession = Depends(get_async_session)
+):
     return await find_task(task_id, db)
-@router.post('/', status_code=201, response_model=TaskResponse)
-async def create(data: TaskCreate, db: AsyncSession = Depends(get_async_session)):
+
+
+@router.post("/", status_code=201, response_model=TaskResponse)
+async def create(
+    data: TaskCreate,
+    db: AsyncSession = Depends(get_async_session)
+):
     task = Task(**data.model_dump(), completed=False)
+    recalculate(task)
+
     db.add(task)
     await db.commit()
     await db.refresh(task)
     return task
-@router.put('/{task_id}', response_model=TaskResponse)
-async def update(task_id: int, data: TaskUpdate, db: AsyncSession = Depends(get_async_session)):
+
+
+@router.put("/{task_id}", response_model=TaskResponse)
+async def update(
+    task_id: int,
+    data: TaskUpdate,
+    db: AsyncSession = Depends(get_async_session)
+):
     task = await find_task(task_id, db)
     changes = data.model_dump(exclude_unset=True)
-    if 'completed' in changes and changes['completed'] != task.completed:
-        task.completed_at = datetime.now(timezone.utc) if changes['completed'] else None
+
+    if "completed" in changes and changes["completed"] != task.completed:
+        task.completed_at = (
+            datetime.now(timezone.utc)
+            if changes["completed"] else None
+        )
+
     for key, value in changes.items():
         setattr(task, key, value)
+
+    recalculate(task)
+
     await db.commit()
     await db.refresh(task)
     return task
-@router.patch('/{task_id}/complete', response_model=TaskResponse)
-async def complete(task_id: int, db: AsyncSession = Depends(get_async_session)):
+
+
+@router.patch("/{task_id}/complete", response_model=TaskResponse)
+async def complete(
+    task_id: int,
+    db: AsyncSession = Depends(get_async_session)
+):
     return await update(task_id, TaskUpdate(completed=True), db)
-@router.delete('/{task_id}')
-async def delete(task_id: int, db: AsyncSession = Depends(get_async_session)):
+
+
+@router.delete("/{task_id}")
+async def delete(
+    task_id: int,
+    db: AsyncSession = Depends(get_async_session)
+):
     task = await find_task(task_id, db)
     await db.delete(task)
     await db.commit()
-    return {'message': 'Задача удалена'}
+    return {"message": "Задача удалена"}
