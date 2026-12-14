@@ -1,6 +1,6 @@
-
+﻿
 from datetime import timezone
-from sqlalchemy import Column, Integer, Text, Boolean, Date, DateTime, func
+from sqlalchemy import ForeignKey, Column, Integer, Text, Boolean, Date, DateTime, func
 from .base import Base
 from utils import calculate_days_until_deadline
 
@@ -9,6 +9,7 @@ class Task(Base):
     __tablename__ = "tasks"
 
     id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey('users.id', ondelete='CASCADE'), nullable=True)
     title = Column(Text, nullable=False)
     description = Column(Text)
     is_important = Column(Boolean, nullable=False, default=False)
@@ -50,3 +51,4 @@ class Task(Base):
             return "Дедлайн сегодня"
 
         return "Все идет по плану"
+

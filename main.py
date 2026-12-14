@@ -1,10 +1,10 @@
-
+﻿
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from database import engine, init_db, get_async_session
-from routers import tasks, stats
+from routers import tasks, stats, users, admin
 from scheduler import start_scheduler, update_task_urgency
 
 
@@ -24,18 +24,18 @@ async def lifespan(app):
 
 app = FastAPI(
     title="ToDo List API",
-    version="2.1.0",
+    version="3.0.0",
     lifespan=lifespan
 )
 
-app.include_router(tasks.router, prefix="/api/v2")
-app.include_router(stats.router, prefix="/api/v2")
+app.include_router(tasks.router, prefix="/api/v3")
+app.include_router(stats.router, prefix="/api/v3")
 
 
 @app.get("/")
 async def root():
     return {
-        "version": "2.1.0",
+        "version": "3.0.0",
         "database": "PostgreSQL (Supabase)",
         "docs": "/docs"
     }
@@ -48,3 +48,7 @@ async def health(db: AsyncSession = Depends(get_async_session)):
         "status": "healthy",
         "database": "connected"
     }
+
+app.include_router(users.router, prefix='/api/v3')
+app.include_router(admin.router, prefix='/api/v3')
+

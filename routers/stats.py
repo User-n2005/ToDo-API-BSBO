@@ -1,21 +1,22 @@
-
+﻿
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends
 from sqlalchemy import select, func, case, cast, Date
 from sqlalchemy.ext.asyncio import AsyncSession
 from database import get_async_session
-from models import Task
+from models import Task, User
+from auth import get_current_user
 from schemas import DeadlineStatsResponse, TimingStatsResponse
 
 router = APIRouter(prefix="/stats", tags=["statistics"])
 
 
 @router.get("/")
-async def stats(db: AsyncSession = Depends(get_async_session)):
-    total = await db.scalar(select(func.count(Task.id)))
+async def stats(db: AsyncSession = Depends(get_async_session), user: User = Depends(get_current_user)):
+    total = await db.scalar(select(func.count(Task.id)).where(Task.user_id == user.id))
 
     result = await db.execute(
-        select(Task.quadrant, func.count(Task.id))
+        select(Task.quadrant, func.count(Task.id)).where(Task.user_id == user.id)
         .group_by(Task.quadrant)
     )
 
@@ -28,7 +29,7 @@ async def stats(db: AsyncSession = Depends(get_async_session)):
         select(
             func.count(case((Task.completed.is_(True), 1))),
             func.count(case((Task.completed.is_(False), 1)))
-        ).select_from(Task)
+        ).select_from(Task).where(Task.user_id == user.id)
     )
 
     completed, pending = result.one()
@@ -44,9 +45,9 @@ async def stats(db: AsyncSession = Depends(get_async_session)):
 
 
 @router.get("/deadlines", response_model=list[DeadlineStatsResponse])
-async def deadlines(db: AsyncSession = Depends(get_async_session)):
+async def deadlines(db: AsyncSession = Depends(get_async_session), user: User = Depends(get_current_user)):
     result = await db.scalars(
-        select(Task)
+        select(Task).where(Task.user_id == user.id)
         .where(
             Task.completed.is_(False),
             Task.deadline_at.is_not(None)
@@ -57,7 +58,7 @@ async def deadlines(db: AsyncSession = Depends(get_async_session)):
 
 
 @router.get("/timing", response_model=TimingStatsResponse)
-async def timing(db: AsyncSession = Depends(get_async_session)):
+async def timing(db: AsyncSession = Depends(get_async_session), user: User = Depends(get_current_user)):
     today = datetime.now(timezone.utc).date()
 
     completed_date = cast(
@@ -85,7 +86,7 @@ async def timing(db: AsyncSession = Depends(get_async_session)):
             & (Task.deadline_at < today), 1
         ))).label("overtime_pending")
 
-    ).select_from(Task)
+    ).select_from(Task).where(Task.user_id == user.id)
 
     result = await db.execute(statement)
     row = result.one()
@@ -96,3 +97,4 @@ async def timing(db: AsyncSession = Depends(get_async_session)):
         on_plan_pending=row.on_plan_pending,
         overtime_pending=row.overtime_pending
     )
+
