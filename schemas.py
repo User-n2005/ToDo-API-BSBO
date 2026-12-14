@@ -1,15 +1,37 @@
-<<<<<<< HEAD
-from pydantic import BaseModel, ConfigDict, Field, StrictBool
+from datetime import datetime
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
-class TaskCreate(BaseModel):
-    """Данные новой задачи для демонстрации проверки тела запроса."""
+class TaskBase(BaseModel):
+    title: str = Field(min_length=3, max_length=100)
+    description: str | None = Field(default=None, max_length=500)
+    is_important: bool
+    is_urgent: bool
 
-    model_config = ConfigDict(extra="forbid")
-    title: str = Field(min_length=1, max_length=200)
-    description: str | None = Field(default=None, max_length=1000)
-    is_important: StrictBool
-    is_urgent: StrictBool
-=======
-# Pydantic модели
->>>>>>> db5e44abf3cb6a64ea6cca94d8bd86c16b86cb17
+
+class TaskCreate(TaskBase):
+    pass
+
+
+class TaskUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=3, max_length=100)
+    description: str | None = Field(default=None, max_length=500)
+    is_important: bool | None = None
+    is_urgent: bool | None = None
+    completed: bool | None = None
+
+    @model_validator(mode='after')
+    def reject_null(self):
+        for field in self.model_fields_set - {'description'}:
+            if getattr(self, field) is None:
+                raise ValueError(f'{field} cannot be null')
+        return self
+
+
+class TaskResponse(TaskBase):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    quadrant: str
+    completed: bool = False
+    created_at: datetime
+    completed_at: datetime | None = None
